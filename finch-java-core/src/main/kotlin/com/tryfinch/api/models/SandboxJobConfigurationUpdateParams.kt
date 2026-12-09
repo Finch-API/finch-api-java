@@ -7,15 +7,27 @@ import com.tryfinch.api.core.Params
 import com.tryfinch.api.core.checkRequired
 import com.tryfinch.api.core.http.Headers
 import com.tryfinch.api.core.http.QueryParams
+import com.tryfinch.api.core.toImmutable
 import java.util.Objects
+import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
 
 /** Update configurations for sandbox jobs */
 class SandboxJobConfigurationUpdateParams
 private constructor(
+    private val entityIds: List<String>?,
     private val sandboxJobConfiguration: SandboxJobConfiguration,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
+
+    /**
+     * The entity IDs to specify which entities' data to access. Provide exactly one entity ID per
+     * request; a maximum of one is accepted. Required when the connection has more than one entity
+     * — omitting it returns a `400` `invalid_request_error`. Optional for single-entity
+     * connections.
+     */
+    fun entityIds(): Optional<List<String>> = Optional.ofNullable(entityIds)
 
     fun sandboxJobConfiguration(): SandboxJobConfiguration = sandboxJobConfiguration
 
@@ -47,6 +59,7 @@ private constructor(
     /** A builder for [SandboxJobConfigurationUpdateParams]. */
     class Builder internal constructor() {
 
+        private var entityIds: MutableList<String>? = null
         private var sandboxJobConfiguration: SandboxJobConfiguration? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
@@ -55,10 +68,33 @@ private constructor(
         internal fun from(
             sandboxJobConfigurationUpdateParams: SandboxJobConfigurationUpdateParams
         ) = apply {
+            entityIds = sandboxJobConfigurationUpdateParams.entityIds?.toMutableList()
             sandboxJobConfiguration = sandboxJobConfigurationUpdateParams.sandboxJobConfiguration
             additionalHeaders = sandboxJobConfigurationUpdateParams.additionalHeaders.toBuilder()
             additionalQueryParams =
                 sandboxJobConfigurationUpdateParams.additionalQueryParams.toBuilder()
+        }
+
+        /**
+         * The entity IDs to specify which entities' data to access. Provide exactly one entity ID
+         * per request; a maximum of one is accepted. Required when the connection has more than one
+         * entity — omitting it returns a `400` `invalid_request_error`. Optional for single-entity
+         * connections.
+         */
+        fun entityIds(entityIds: List<String>?) = apply {
+            this.entityIds = entityIds?.toMutableList()
+        }
+
+        /** Alias for calling [Builder.entityIds] with `entityIds.orElse(null)`. */
+        fun entityIds(entityIds: Optional<List<String>>) = entityIds(entityIds.getOrNull())
+
+        /**
+         * Adds a single [String] to [entityIds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addEntityId(entityId: String) = apply {
+            entityIds = (entityIds ?: mutableListOf()).apply { add(entityId) }
         }
 
         fun sandboxJobConfiguration(sandboxJobConfiguration: SandboxJobConfiguration) = apply {
@@ -177,6 +213,7 @@ private constructor(
          */
         fun build(): SandboxJobConfigurationUpdateParams =
             SandboxJobConfigurationUpdateParams(
+                entityIds?.toImmutable(),
                 checkRequired("sandboxJobConfiguration", sandboxJobConfiguration),
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
@@ -187,7 +224,13 @@ private constructor(
 
     override fun _headers(): Headers = additionalHeaders
 
-    override fun _queryParams(): QueryParams = additionalQueryParams
+    override fun _queryParams(): QueryParams =
+        QueryParams.builder()
+            .apply {
+                entityIds?.forEach { put("entity_ids[]", it) }
+                putAll(additionalQueryParams)
+            }
+            .build()
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -195,14 +238,15 @@ private constructor(
         }
 
         return other is SandboxJobConfigurationUpdateParams &&
+            entityIds == other.entityIds &&
             sandboxJobConfiguration == other.sandboxJobConfiguration &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
 
     override fun hashCode(): Int =
-        Objects.hash(sandboxJobConfiguration, additionalHeaders, additionalQueryParams)
+        Objects.hash(entityIds, sandboxJobConfiguration, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "SandboxJobConfigurationUpdateParams{sandboxJobConfiguration=$sandboxJobConfiguration, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "SandboxJobConfigurationUpdateParams{entityIds=$entityIds, sandboxJobConfiguration=$sandboxJobConfiguration, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

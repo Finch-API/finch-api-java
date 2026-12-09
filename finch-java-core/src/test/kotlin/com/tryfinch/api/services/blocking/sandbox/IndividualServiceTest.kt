@@ -25,6 +25,7 @@ internal class IndividualServiceTest {
             individualService.update(
                 SandboxIndividualUpdateParams.builder()
                     .individualId("individual_id")
+                    .addEntityId("550e8400-e29b-41d4-a716-446655440000")
                     .dob("dob")
                     .addEmail(
                         SandboxIndividualUpdateParams.Email.builder()

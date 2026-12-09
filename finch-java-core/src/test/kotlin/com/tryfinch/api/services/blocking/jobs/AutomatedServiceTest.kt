@@ -6,6 +6,7 @@ import com.tryfinch.api.TestServerExtension
 import com.tryfinch.api.client.okhttp.FinchOkHttpClient
 import com.tryfinch.api.models.JobAutomatedCreateParams
 import com.tryfinch.api.models.JobAutomatedListParams
+import com.tryfinch.api.models.JobAutomatedRetrieveParams
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
@@ -21,7 +22,13 @@ internal class AutomatedServiceTest {
                 .build()
         val automatedService = client.jobs().automated()
 
-        val automated = automatedService.create(JobAutomatedCreateParams.Body.ofDataSyncAll())
+        val automated =
+            automatedService.create(
+                JobAutomatedCreateParams.builder()
+                    .addEntityId("550e8400-e29b-41d4-a716-446655440000")
+                    .bodyDataSyncAll()
+                    .build()
+            )
 
         automated.validate()
     }
@@ -35,7 +42,13 @@ internal class AutomatedServiceTest {
                 .build()
         val automatedService = client.jobs().automated()
 
-        val automatedAsyncJob = automatedService.retrieve("job_id")
+        val automatedAsyncJob =
+            automatedService.retrieve(
+                JobAutomatedRetrieveParams.builder()
+                    .jobId("job_id")
+                    .addEntityId("550e8400-e29b-41d4-a716-446655440000")
+                    .build()
+            )
 
         automatedAsyncJob.validate()
     }
@@ -50,7 +63,13 @@ internal class AutomatedServiceTest {
         val automatedService = client.jobs().automated()
 
         val automateds =
-            automatedService.list(JobAutomatedListParams.builder().limit(0L).offset(0L).build())
+            automatedService.list(
+                JobAutomatedListParams.builder()
+                    .addEntityId("550e8400-e29b-41d4-a716-446655440000")
+                    .limit(0L)
+                    .offset(0L)
+                    .build()
+            )
 
         automateds.validate()
     }
