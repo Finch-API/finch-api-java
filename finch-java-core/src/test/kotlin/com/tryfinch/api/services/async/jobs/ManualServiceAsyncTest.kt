@@ -4,6 +4,7 @@ package com.tryfinch.api.services.async.jobs
 
 import com.tryfinch.api.TestServerExtension
 import com.tryfinch.api.client.okhttp.FinchOkHttpClientAsync
+import com.tryfinch.api.models.JobManualRetrieveParams
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
@@ -19,7 +20,13 @@ internal class ManualServiceAsyncTest {
                 .build()
         val manualServiceAsync = client.jobs().manual()
 
-        val manualAsyncJobFuture = manualServiceAsync.retrieve("job_id")
+        val manualAsyncJobFuture =
+            manualServiceAsync.retrieve(
+                JobManualRetrieveParams.builder()
+                    .jobId("job_id")
+                    .addEntityId("550e8400-e29b-41d4-a716-446655440000")
+                    .build()
+            )
 
         val manualAsyncJob = manualAsyncJobFuture.get()
         manualAsyncJob.validate()

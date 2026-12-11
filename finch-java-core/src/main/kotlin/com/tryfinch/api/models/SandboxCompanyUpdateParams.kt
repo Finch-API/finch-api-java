@@ -26,10 +26,19 @@ import kotlin.jvm.optionals.getOrNull
 /** Update a sandbox company's data */
 class SandboxCompanyUpdateParams
 private constructor(
+    private val entityIds: List<String>?,
     private val body: CompanyWithoutId,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
+
+    /**
+     * The entity IDs to specify which entities' data to access. Provide exactly one entity ID per
+     * request; a maximum of one is accepted. Required when the connection has more than one entity
+     * — omitting it returns a `400` `invalid_request_error`. Optional for single-entity
+     * connections.
+     */
+    fun entityIds(): Optional<List<String>> = Optional.ofNullable(entityIds)
 
     /**
      * An array of bank account objects associated with the payroll/HRIS system.
@@ -184,15 +193,39 @@ private constructor(
     /** A builder for [SandboxCompanyUpdateParams]. */
     class Builder internal constructor() {
 
+        private var entityIds: MutableList<String>? = null
         private var body: CompanyWithoutId.Builder = CompanyWithoutId.builder()
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
         internal fun from(sandboxCompanyUpdateParams: SandboxCompanyUpdateParams) = apply {
+            entityIds = sandboxCompanyUpdateParams.entityIds?.toMutableList()
             body = sandboxCompanyUpdateParams.body.toBuilder()
             additionalHeaders = sandboxCompanyUpdateParams.additionalHeaders.toBuilder()
             additionalQueryParams = sandboxCompanyUpdateParams.additionalQueryParams.toBuilder()
+        }
+
+        /**
+         * The entity IDs to specify which entities' data to access. Provide exactly one entity ID
+         * per request; a maximum of one is accepted. Required when the connection has more than one
+         * entity — omitting it returns a `400` `invalid_request_error`. Optional for single-entity
+         * connections.
+         */
+        fun entityIds(entityIds: List<String>?) = apply {
+            this.entityIds = entityIds?.toMutableList()
+        }
+
+        /** Alias for calling [Builder.entityIds] with `entityIds.orElse(null)`. */
+        fun entityIds(entityIds: Optional<List<String>>) = entityIds(entityIds.getOrNull())
+
+        /**
+         * Adds a single [String] to [entityIds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addEntityId(entityId: String) = apply {
+            entityIds = (entityIds ?: mutableListOf()).apply { add(entityId) }
         }
 
         /**
@@ -500,6 +533,7 @@ private constructor(
          */
         fun build(): SandboxCompanyUpdateParams =
             SandboxCompanyUpdateParams(
+                entityIds?.toImmutable(),
                 body.build(),
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
@@ -510,7 +544,13 @@ private constructor(
 
     override fun _headers(): Headers = additionalHeaders
 
-    override fun _queryParams(): QueryParams = additionalQueryParams
+    override fun _queryParams(): QueryParams =
+        QueryParams.builder()
+            .apply {
+                entityIds?.forEach { put("entity_ids[]", it) }
+                putAll(additionalQueryParams)
+            }
+            .build()
 
     class CompanyWithoutId
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -2445,13 +2485,15 @@ private constructor(
         }
 
         return other is SandboxCompanyUpdateParams &&
+            entityIds == other.entityIds &&
             body == other.body &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(body, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(entityIds, body, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "SandboxCompanyUpdateParams{body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "SandboxCompanyUpdateParams{entityIds=$entityIds, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

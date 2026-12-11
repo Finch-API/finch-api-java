@@ -5,6 +5,8 @@ package com.tryfinch.api.services.blocking.sandbox.jobs
 import com.tryfinch.api.TestServerExtension
 import com.tryfinch.api.client.okhttp.FinchOkHttpClient
 import com.tryfinch.api.models.SandboxJobConfiguration
+import com.tryfinch.api.models.SandboxJobConfigurationRetrieveParams
+import com.tryfinch.api.models.SandboxJobConfigurationUpdateParams
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
@@ -20,7 +22,12 @@ internal class ConfigurationServiceTest {
                 .build()
         val configurationService = client.sandbox().jobs().configuration()
 
-        val sandboxJobConfigurations = configurationService.retrieve()
+        val sandboxJobConfigurations =
+            configurationService.retrieve(
+                SandboxJobConfigurationRetrieveParams.builder()
+                    .addEntityId("550e8400-e29b-41d4-a716-446655440000")
+                    .build()
+            )
 
         sandboxJobConfigurations.forEach { it.validate() }
     }
@@ -36,9 +43,14 @@ internal class ConfigurationServiceTest {
 
         val sandboxJobConfiguration =
             configurationService.update(
-                SandboxJobConfiguration.builder()
-                    .completionStatus(SandboxJobConfiguration.CompletionStatus.COMPLETE)
-                    .type(SandboxJobConfiguration.Type.DATA_SYNC_ALL)
+                SandboxJobConfigurationUpdateParams.builder()
+                    .addEntityId("550e8400-e29b-41d4-a716-446655440000")
+                    .sandboxJobConfiguration(
+                        SandboxJobConfiguration.builder()
+                            .completionStatus(SandboxJobConfiguration.CompletionStatus.COMPLETE)
+                            .type(SandboxJobConfiguration.Type.DATA_SYNC_ALL)
+                            .build()
+                    )
                     .build()
             )
 

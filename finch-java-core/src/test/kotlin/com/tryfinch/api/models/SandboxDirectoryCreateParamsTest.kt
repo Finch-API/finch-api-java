@@ -2,6 +2,7 @@
 
 package com.tryfinch.api.models
 
+import com.tryfinch.api.core.http.QueryParams
 import java.time.LocalDate
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
@@ -12,6 +13,7 @@ internal class SandboxDirectoryCreateParamsTest {
     @Test
     fun create() {
         SandboxDirectoryCreateParams.builder()
+            .addEntityId("550e8400-e29b-41d4-a716-446655440000")
             .addBody(
                 SandboxDirectoryCreateParams.IndividualOrEmployment.builder()
                     .benefitEligibilityClass("benefit_eligibility_class")
@@ -136,9 +138,164 @@ internal class SandboxDirectoryCreateParamsTest {
     }
 
     @Test
+    fun queryParams() {
+        val params =
+            SandboxDirectoryCreateParams.builder()
+                .addEntityId("550e8400-e29b-41d4-a716-446655440000")
+                .addBody(
+                    SandboxDirectoryCreateParams.IndividualOrEmployment.builder()
+                        .benefitEligibilityClass("benefit_eligibility_class")
+                        .classCode("class_code")
+                        .addCustomField(
+                            SandboxDirectoryCreateParams.IndividualOrEmployment.CustomField
+                                .builder()
+                                .name("name")
+                                .value("string")
+                                .build()
+                        )
+                        .department(
+                            SandboxDirectoryCreateParams.IndividualOrEmployment.Department.builder()
+                                .name("name")
+                                .build()
+                        )
+                        .dob("dob")
+                        .addEmail(
+                            SandboxDirectoryCreateParams.IndividualOrEmployment.Email.builder()
+                                .data("data")
+                                .type(
+                                    SandboxDirectoryCreateParams.IndividualOrEmployment.Email.Type
+                                        .WORK
+                                )
+                                .build()
+                        )
+                        .employment(
+                            SandboxDirectoryCreateParams.IndividualOrEmployment.Employment.builder()
+                                .subtype(
+                                    SandboxDirectoryCreateParams.IndividualOrEmployment.Employment
+                                        .Subtype
+                                        .FULL_TIME
+                                )
+                                .type(
+                                    SandboxDirectoryCreateParams.IndividualOrEmployment.Employment
+                                        .Type
+                                        .EMPLOYEE
+                                )
+                                .build()
+                        )
+                        .employmentStatus(
+                            SandboxDirectoryCreateParams.IndividualOrEmployment.EmploymentStatus
+                                .ACTIVE
+                        )
+                        .encryptedSsn("encrypted_ssn")
+                        .endDate("end_date")
+                        .ethnicity(
+                            SandboxDirectoryCreateParams.IndividualOrEmployment.Ethnicity.ASIAN
+                        )
+                        .firstName("first_name")
+                        .flsaStatus(
+                            SandboxDirectoryCreateParams.IndividualOrEmployment.FlsaStatus.EXEMPT
+                        )
+                        .gender(SandboxDirectoryCreateParams.IndividualOrEmployment.Gender.FEMALE)
+                        .highlyCompensatedEmployee(true)
+                        .income(
+                            Income.builder()
+                                .amount(0L)
+                                .currency("currency")
+                                .effectiveDate(LocalDate.parse("2019-12-27"))
+                                .unit(Income.Unit.YEARLY)
+                                .build()
+                        )
+                        .addIncomeHistory(
+                            Income.builder()
+                                .amount(0L)
+                                .currency("currency")
+                                .effectiveDate(LocalDate.parse("2019-12-27"))
+                                .unit(Income.Unit.YEARLY)
+                                .build()
+                        )
+                        .isActive(true)
+                        .keyEmployee(true)
+                        .lastName("last_name")
+                        .latestRehireDate("latest_rehire_date")
+                        .location(
+                            Location.builder()
+                                .city("city")
+                                .country("country")
+                                .line1("line1")
+                                .line2("line2")
+                                .postalCode("postal_code")
+                                .state("state")
+                                .name("name")
+                                .sourceId("source_id")
+                                .build()
+                        )
+                        .manager(
+                            SandboxDirectoryCreateParams.IndividualOrEmployment.Manager.builder()
+                                .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                                .build()
+                        )
+                        .maritalStatus(
+                            SandboxDirectoryCreateParams.IndividualOrEmployment.MaritalStatus.SINGLE
+                        )
+                        .middleName("middle_name")
+                        .addPhoneNumber(
+                            SandboxDirectoryCreateParams.IndividualOrEmployment.PhoneNumber
+                                .builder()
+                                .data("data")
+                                .type(
+                                    SandboxDirectoryCreateParams.IndividualOrEmployment.PhoneNumber
+                                        .Type
+                                        .WORK
+                                )
+                                .build()
+                        )
+                        .preferredName("preferred_name")
+                        .residence(
+                            Location.builder()
+                                .city("city")
+                                .country("country")
+                                .line1("line1")
+                                .line2("line2")
+                                .postalCode("postal_code")
+                                .state("state")
+                                .name("name")
+                                .sourceId("source_id")
+                                .build()
+                        )
+                        .sourceId("source_id")
+                        .ssn("ssn")
+                        .startDate("start_date")
+                        .title("title")
+                        .unionCode("union_code")
+                        .unionLocal("union_local")
+                        .build()
+                )
+                .build()
+
+        val queryParams = params._queryParams()
+
+        assertThat(queryParams)
+            .isEqualTo(
+                QueryParams.builder()
+                    .put("entity_ids[]", "550e8400-e29b-41d4-a716-446655440000")
+                    .build()
+            )
+    }
+
+    @Test
+    fun queryParamsWithoutOptionalFields() {
+        val params = SandboxDirectoryCreateParams.builder().build()
+
+        val queryParams = params._queryParams()
+
+        assertThat(queryParams).isEqualTo(QueryParams.builder().build())
+    }
+
+    @Test
     fun body() {
         val params =
             SandboxDirectoryCreateParams.builder()
+                .addEntityId("550e8400-e29b-41d4-a716-446655440000")
                 .addBody(
                     SandboxDirectoryCreateParams.IndividualOrEmployment.builder()
                         .benefitEligibilityClass("benefit_eligibility_class")

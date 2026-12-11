@@ -2,6 +2,7 @@
 
 package com.tryfinch.api.models
 
+import com.tryfinch.api.core.http.QueryParams
 import java.time.LocalDate
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
@@ -13,6 +14,7 @@ internal class SandboxEmploymentUpdateParamsTest {
     fun create() {
         SandboxEmploymentUpdateParams.builder()
             .individualId("individual_id")
+            .addEntityId("550e8400-e29b-41d4-a716-446655440000")
             .benefitEligibilityClass("benefit_eligibility_class")
             .classCode("class_code")
             .addCustomField(
@@ -89,10 +91,101 @@ internal class SandboxEmploymentUpdateParamsTest {
     }
 
     @Test
+    fun queryParams() {
+        val params =
+            SandboxEmploymentUpdateParams.builder()
+                .individualId("individual_id")
+                .addEntityId("550e8400-e29b-41d4-a716-446655440000")
+                .benefitEligibilityClass("benefit_eligibility_class")
+                .classCode("class_code")
+                .addCustomField(
+                    SandboxEmploymentUpdateParams.CustomField.builder()
+                        .name("name")
+                        .value("string")
+                        .build()
+                )
+                .department(SandboxEmploymentUpdateParams.Department.builder().name("name").build())
+                .employment(
+                    SandboxEmploymentUpdateParams.Employment.builder()
+                        .subtype(SandboxEmploymentUpdateParams.Employment.Subtype.FULL_TIME)
+                        .type(SandboxEmploymentUpdateParams.Employment.Type.EMPLOYEE)
+                        .build()
+                )
+                .employmentStatus(SandboxEmploymentUpdateParams.EmploymentStatus.ACTIVE)
+                .endDate("end_date")
+                .firstName("first_name")
+                .flsaStatus(SandboxEmploymentUpdateParams.FlsaStatus.EXEMPT)
+                .highlyCompensatedEmployee(true)
+                .income(
+                    Income.builder()
+                        .amount(0L)
+                        .currency("currency")
+                        .effectiveDate(LocalDate.parse("2019-12-27"))
+                        .unit(Income.Unit.YEARLY)
+                        .build()
+                )
+                .addIncomeHistory(
+                    Income.builder()
+                        .amount(0L)
+                        .currency("currency")
+                        .effectiveDate(LocalDate.parse("2019-12-27"))
+                        .unit(Income.Unit.YEARLY)
+                        .build()
+                )
+                .isActive(true)
+                .keyEmployee(true)
+                .lastName("last_name")
+                .latestRehireDate("latest_rehire_date")
+                .location(
+                    Location.builder()
+                        .city("city")
+                        .country("country")
+                        .line1("line1")
+                        .line2("line2")
+                        .postalCode("postal_code")
+                        .state("state")
+                        .name("name")
+                        .sourceId("source_id")
+                        .build()
+                )
+                .manager(
+                    SandboxEmploymentUpdateParams.Manager.builder()
+                        .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                        .build()
+                )
+                .middleName("middle_name")
+                .sourceId("source_id")
+                .startDate("3/4/2020")
+                .title("title")
+                .unionCode("union_code")
+                .unionLocal("union_local")
+                .build()
+
+        val queryParams = params._queryParams()
+
+        assertThat(queryParams)
+            .isEqualTo(
+                QueryParams.builder()
+                    .put("entity_ids[]", "550e8400-e29b-41d4-a716-446655440000")
+                    .build()
+            )
+    }
+
+    @Test
+    fun queryParamsWithoutOptionalFields() {
+        val params = SandboxEmploymentUpdateParams.builder().individualId("individual_id").build()
+
+        val queryParams = params._queryParams()
+
+        assertThat(queryParams).isEqualTo(QueryParams.builder().build())
+    }
+
+    @Test
     fun body() {
         val params =
             SandboxEmploymentUpdateParams.builder()
                 .individualId("individual_id")
+                .addEntityId("550e8400-e29b-41d4-a716-446655440000")
                 .benefitEligibilityClass("benefit_eligibility_class")
                 .classCode("class_code")
                 .addCustomField(

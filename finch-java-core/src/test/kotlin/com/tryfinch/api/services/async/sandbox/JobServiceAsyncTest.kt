@@ -23,6 +23,7 @@ internal class JobServiceAsyncTest {
         val jobFuture =
             jobServiceAsync.create(
                 SandboxJobCreateParams.builder()
+                    .addEntityId("550e8400-e29b-41d4-a716-446655440000")
                     .type(SandboxJobCreateParams.Type.DATA_SYNC_ALL)
                     .build()
             )

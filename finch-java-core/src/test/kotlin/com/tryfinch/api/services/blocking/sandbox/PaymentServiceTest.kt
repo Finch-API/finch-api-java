@@ -24,6 +24,7 @@ internal class PaymentServiceTest {
         val payment =
             paymentService.create(
                 SandboxPaymentCreateParams.builder()
+                    .addEntityId("550e8400-e29b-41d4-a716-446655440000")
                     .endDate(LocalDate.parse("2019-12-27"))
                     .addPayStatement(
                         SandboxPaymentCreateParams.PayStatement.builder()
