@@ -1,5 +1,36 @@
 # Changelog
 
+## [8.10.0](https://github.com/Finch-API/finch-api-java/compare/v8.9.2...v8.10.0) (2026-12-11)
+
+
+### Features
+
+* **benefit-plan-admin:** accept coverage date, individual and plan filters on the list endpoints [DDR-1177] ([24d04b7](https://github.com/Finch-API/finch-api-java/commit/24d04b749dd612ac48b4efd871cc09005b3c6467))
+* **benefits:** report pending employer approval on Paycom deduction jobs ([6d09946](https://github.com/Finch-API/finch-api-java/commit/6d09946ccf8793d2ea53a8d9d375115640969e62))
+* **benefits:** return 422 when no payroll codes are mapped on benefits read [DDR-1016] ([1516006](https://github.com/Finch-API/finch-api-java/commit/15160061a0431506094eeec945c4315b6668c49d))
+* **manual_task:** expose sla_deadline on GET /jobs/manual/{job_id} [DDR-705] ([c0a910a](https://github.com/Finch-API/finch-api-java/commit/c0a910aff770842ce84003dcea92879c7d436700))
+
+
+### Bug Fixes
+
+* **connect:** only auto-pick auth methods enabled for the application - DDR-1232 ([7e13d14](https://github.com/Finch-API/finch-api-java/commit/7e13d146b2952aa683aca96458d7e3bd677b4364))
+* **connect:** treat allow_multi_account_connections as always true ([a1420e7](https://github.com/Finch-API/finch-api-java/commit/a1420e720caac25a1135235dfa2be2dcb6d5ae56))
+
+
+### Chores
+
+* **codeowners:** DEVOPS-390 Transfer SDK ownership to Data Delivery ([#3](https://github.com/Finch-API/finch-api-java/issues/3)) ([90bbb61](https://github.com/Finch-API/finch-api-java/commit/90bbb618e441f3b3978fe8e3d99132399be222b1))
+* **codeowners:** DEVOPS-390 Transfer SDK ownership to Data Delivery ([#596](https://github.com/Finch-API/finch-api-java/issues/596)) ([207dc82](https://github.com/Finch-API/finch-api-java/commit/207dc820a879f012f7684c243569c4ee6cfecafa))
+* **codeowners:** transfer ownership to data delivery ([207dc82](https://github.com/Finch-API/finch-api-java/commit/207dc820a879f012f7684c243569c4ee6cfecafa))
+* **codeowners:** transfer ownership to data delivery ([90bbb61](https://github.com/Finch-API/finch-api-java/commit/90bbb618e441f3b3978fe8e3d99132399be222b1))
+
+
+### Documentation
+
+* **ben-admin:** publish dependent coverage start_date, end_date and status [DDR-1297] ([82523de](https://github.com/Finch-API/finch-api-java/commit/82523de6817bb40f2cb3ae8ef50f9a94d2d6f683))
+* pending employer approval on the manual job ([396d499](https://github.com/Finch-API/finch-api-java/commit/396d499c7436903b8f6ee654853a42cb911942d1))
+* **spec:** document entity_ids on job-status, forward and sandbox endpoints [DDR-1244] ([d8df7e1](https://github.com/Finch-API/finch-api-java/commit/d8df7e16598f05320fa3959571a9534382c5dca6))
+
 ## [8.9.2](https://github.com/Finch-API/finch-api-java/compare/v8.9.1...v8.9.2) (2026-10-30)
 
 
