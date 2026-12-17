@@ -8,7 +8,7 @@ repositories {
 
 allprojects {
     group = "com.tryfinch.api"
-    version = "8.10.0" // x-release-please-version
+    version = "8.11.0" // x-release-please-version
 }
 
 subprojects {
