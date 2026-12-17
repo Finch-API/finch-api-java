@@ -144,7 +144,13 @@ internal class IndividualServiceAsyncTest {
                 HrisBenefitIndividualUnenrollManyParams.builder()
                     .benefitId("benefit_id")
                     .addEntityId("550e8400-e29b-41d4-a716-446655440000")
-                    .addIndividualId("string")
+                    .addIndividualId("d02a6346-1f08-4312-a064-49ff3cafaa7a")
+                    .addIndividual(
+                        HrisBenefitIndividualUnenrollManyParams.Individual.builder()
+                            .individualId("individual_id")
+                            .effectiveDate(LocalDate.parse("2019-12-27"))
+                            .build()
+                    )
                     .build()
             )
 

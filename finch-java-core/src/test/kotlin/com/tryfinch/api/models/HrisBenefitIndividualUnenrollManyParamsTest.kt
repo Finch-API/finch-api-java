@@ -3,6 +3,7 @@
 package com.tryfinch.api.models
 
 import com.tryfinch.api.core.http.QueryParams
+import java.time.LocalDate
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -14,7 +15,13 @@ internal class HrisBenefitIndividualUnenrollManyParamsTest {
         HrisBenefitIndividualUnenrollManyParams.builder()
             .benefitId("benefit_id")
             .addEntityId("550e8400-e29b-41d4-a716-446655440000")
-            .addIndividualId("string")
+            .addIndividualId("d02a6346-1f08-4312-a064-49ff3cafaa7a")
+            .addIndividual(
+                HrisBenefitIndividualUnenrollManyParams.Individual.builder()
+                    .individualId("individual_id")
+                    .effectiveDate(LocalDate.parse("2019-12-27"))
+                    .build()
+            )
             .build()
     }
 
@@ -34,7 +41,13 @@ internal class HrisBenefitIndividualUnenrollManyParamsTest {
             HrisBenefitIndividualUnenrollManyParams.builder()
                 .benefitId("benefit_id")
                 .addEntityId("550e8400-e29b-41d4-a716-446655440000")
-                .addIndividualId("string")
+                .addIndividualId("d02a6346-1f08-4312-a064-49ff3cafaa7a")
+                .addIndividual(
+                    HrisBenefitIndividualUnenrollManyParams.Individual.builder()
+                        .individualId("individual_id")
+                        .effectiveDate(LocalDate.parse("2019-12-27"))
+                        .build()
+                )
                 .build()
 
         val queryParams = params._queryParams()
@@ -63,12 +76,26 @@ internal class HrisBenefitIndividualUnenrollManyParamsTest {
             HrisBenefitIndividualUnenrollManyParams.builder()
                 .benefitId("benefit_id")
                 .addEntityId("550e8400-e29b-41d4-a716-446655440000")
-                .addIndividualId("string")
+                .addIndividualId("d02a6346-1f08-4312-a064-49ff3cafaa7a")
+                .addIndividual(
+                    HrisBenefitIndividualUnenrollManyParams.Individual.builder()
+                        .individualId("individual_id")
+                        .effectiveDate(LocalDate.parse("2019-12-27"))
+                        .build()
+                )
                 .build()
 
         val body = params._body()
 
-        assertThat(body.individualIds().getOrNull()).containsExactly("string")
+        assertThat(body.individualIds().getOrNull())
+            .containsExactly("d02a6346-1f08-4312-a064-49ff3cafaa7a")
+        assertThat(body.individuals().getOrNull())
+            .containsExactly(
+                HrisBenefitIndividualUnenrollManyParams.Individual.builder()
+                    .individualId("individual_id")
+                    .effectiveDate(LocalDate.parse("2019-12-27"))
+                    .build()
+            )
     }
 
     @Test
