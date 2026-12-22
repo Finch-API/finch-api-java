@@ -43,7 +43,7 @@ private constructor(
     private val connectionType: JsonField<ConnectionType>,
     private val products: JsonField<List<String>>,
     private val providerId: JsonField<String>,
-    private val providerVersion: JsonField<String>,
+    private val providerVersion: JsonField<ProviderVersion>,
     private val accountId: JsonField<String>,
     private val authenticationMethods: JsonField<List<AuthenticationMethodDetail>>,
     private val companyId: JsonField<String>,
@@ -81,7 +81,7 @@ private constructor(
         providerId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("provider_version")
         @ExcludeMissing
-        providerVersion: JsonField<String> = JsonMissing.of(),
+        providerVersion: JsonField<ProviderVersion> = JsonMissing.of(),
         @JsonProperty("account_id") @ExcludeMissing accountId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("authentication_methods")
         @ExcludeMissing
@@ -200,7 +200,8 @@ private constructor(
      * @throws FinchInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun providerVersion(): Optional<String> = providerVersion.getOptional("provider_version")
+    fun providerVersion(): Optional<ProviderVersion> =
+        providerVersion.getOptional("provider_version")
 
     /**
      * [DEPRECATED] Use `connection_id` to associate tokens with a Finch connection instead of this
@@ -360,7 +361,7 @@ private constructor(
      */
     @JsonProperty("provider_version")
     @ExcludeMissing
-    fun _providerVersion(): JsonField<String> = providerVersion
+    fun _providerVersion(): JsonField<ProviderVersion> = providerVersion
 
     /**
      * Returns the raw JSON value of [accountId].
@@ -493,7 +494,7 @@ private constructor(
         private var connectionType: JsonField<ConnectionType>? = null
         private var products: JsonField<MutableList<String>>? = null
         private var providerId: JsonField<String>? = null
-        private var providerVersion: JsonField<String>? = null
+        private var providerVersion: JsonField<ProviderVersion>? = null
         private var accountId: JsonField<String> = JsonMissing.of()
         private var authenticationMethods: JsonField<MutableList<AuthenticationMethodDetail>>? =
             null
@@ -655,21 +656,21 @@ private constructor(
          * more than one. For `adp_workforce_now`: `next_gen` (ADP Workforce Now Cloud) or
          * `current_gen` (classic ADP Workforce Now). `null` for every other provider.
          */
-        fun providerVersion(providerVersion: String?) =
+        fun providerVersion(providerVersion: ProviderVersion?) =
             providerVersion(JsonField.ofNullable(providerVersion))
 
         /** Alias for calling [Builder.providerVersion] with `providerVersion.orElse(null)`. */
-        fun providerVersion(providerVersion: Optional<String>) =
+        fun providerVersion(providerVersion: Optional<ProviderVersion>) =
             providerVersion(providerVersion.getOrNull())
 
         /**
          * Sets [Builder.providerVersion] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.providerVersion] with a well-typed [String] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.providerVersion] with a well-typed [ProviderVersion]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun providerVersion(providerVersion: JsonField<String>) = apply {
+        fun providerVersion(providerVersion: JsonField<ProviderVersion>) = apply {
             this.providerVersion = providerVersion
         }
 
@@ -956,7 +957,7 @@ private constructor(
         connectionType().validate()
         products()
         providerId()
-        providerVersion()
+        providerVersion().ifPresent { it.validate() }
         accountId()
         authenticationMethods().ifPresent { it.forEach { it.validate() } }
         companyId()
@@ -993,7 +994,7 @@ private constructor(
             (connectionType.asKnown().getOrNull()?.validity() ?: 0) +
             (products.asKnown().getOrNull()?.size ?: 0) +
             (if (providerId.asKnown().isPresent) 1 else 0) +
-            (if (providerVersion.asKnown().isPresent) 1 else 0) +
+            (providerVersion.asKnown().getOrNull()?.validity() ?: 0) +
             (if (accountId.asKnown().isPresent) 1 else 0) +
             (authenticationMethods.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (companyId.asKnown().isPresent) 1 else 0) +
@@ -1768,6 +1769,148 @@ private constructor(
             }
 
             return other is ConnectionType && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    /**
+     * The version of the provider associated with the `access_token`, when the provider has more
+     * than one. For `adp_workforce_now`: `next_gen` (ADP Workforce Now Cloud) or `current_gen`
+     * (classic ADP Workforce Now). `null` for every other provider.
+     */
+    class ProviderVersion @JsonCreator private constructor(private val value: JsonField<String>) :
+        Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val NEXT_GEN = of("next_gen")
+
+            @JvmField val CURRENT_GEN = of("current_gen")
+
+            @JvmStatic fun of(value: String) = ProviderVersion(JsonField.of(value))
+        }
+
+        /** An enum containing [ProviderVersion]'s known values. */
+        enum class Known {
+            NEXT_GEN,
+            CURRENT_GEN,
+        }
+
+        /**
+         * An enum containing [ProviderVersion]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [ProviderVersion] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            NEXT_GEN,
+            CURRENT_GEN,
+            /**
+             * An enum member indicating that [ProviderVersion] was instantiated with an unknown
+             * value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                NEXT_GEN -> Value.NEXT_GEN
+                CURRENT_GEN -> Value.CURRENT_GEN
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws FinchInvalidDataException if this class instance's value is a not a known member.
+         */
+        fun known(): Known =
+            when (this) {
+                NEXT_GEN -> Known.NEXT_GEN
+                CURRENT_GEN -> Known.CURRENT_GEN
+                else -> throw FinchInvalidDataException("Unknown ProviderVersion: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws FinchInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { FinchInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws FinchInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): ProviderVersion = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: FinchInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is ProviderVersion && value == other.value
         }
 
         override fun hashCode() = value.hashCode()
