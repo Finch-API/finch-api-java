@@ -345,35 +345,44 @@ private constructor(
     class BenefitCompanyMatchContribution
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
-        private val tiers: JsonField<List<Tier>>,
         private val type: JsonField<Type>,
+        private val amount: JsonField<Long>,
+        private val tiers: JsonField<List<Tier>>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         @JsonCreator
         private constructor(
-            @JsonProperty("tiers") @ExcludeMissing tiers: JsonField<List<Tier>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-        ) : this(tiers, type, mutableMapOf())
+            @JsonProperty("amount") @ExcludeMissing amount: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("tiers") @ExcludeMissing tiers: JsonField<List<Tier>> = JsonMissing.of(),
+        ) : this(type, amount, tiers, mutableMapOf())
 
         /**
-         * @throws FinchInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun tiers(): List<Tier> = tiers.getRequired("tiers")
-
-        /**
+         * Company match type. Supported values: "match" (a formula with tiers) or "percent" (a flat
+         * percent of pay).
+         *
          * @throws FinchInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun type(): Type = type.getRequired("type")
 
         /**
-         * Returns the raw JSON value of [tiers].
+         * Percent of pay in basis points, where 100 = 1%. Required when type=percent. Not used for
+         * type=match.
          *
-         * Unlike [tiers], this method doesn't throw if the JSON field has an unexpected type.
+         * @throws FinchInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
-        @JsonProperty("tiers") @ExcludeMissing fun _tiers(): JsonField<List<Tier>> = tiers
+        fun amount(): Optional<Long> = amount.getOptional("amount")
+
+        /**
+         * Required when type=match. Not used for type=percent.
+         *
+         * @throws FinchInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun tiers(): Optional<List<Tier>> = tiers.getOptional("tiers")
 
         /**
          * Returns the raw JSON value of [type].
@@ -381,6 +390,20 @@ private constructor(
          * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<Type> = type
+
+        /**
+         * Returns the raw JSON value of [amount].
+         *
+         * Unlike [amount], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("amount") @ExcludeMissing fun _amount(): JsonField<Long> = amount
+
+        /**
+         * Returns the raw JSON value of [tiers].
+         *
+         * Unlike [tiers], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("tiers") @ExcludeMissing fun _tiers(): JsonField<List<Tier>> = tiers
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -402,7 +425,6 @@ private constructor(
              *
              * The following fields are required:
              * ```java
-             * .tiers()
              * .type()
              * ```
              */
@@ -412,19 +434,52 @@ private constructor(
         /** A builder for [BenefitCompanyMatchContribution]. */
         class Builder internal constructor() {
 
-            private var tiers: JsonField<MutableList<Tier>>? = null
             private var type: JsonField<Type>? = null
+            private var amount: JsonField<Long> = JsonMissing.of()
+            private var tiers: JsonField<MutableList<Tier>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(benefitCompanyMatchContribution: BenefitCompanyMatchContribution) =
                 apply {
-                    tiers = benefitCompanyMatchContribution.tiers.map { it.toMutableList() }
                     type = benefitCompanyMatchContribution.type
+                    amount = benefitCompanyMatchContribution.amount
+                    tiers = benefitCompanyMatchContribution.tiers.map { it.toMutableList() }
                     additionalProperties =
                         benefitCompanyMatchContribution.additionalProperties.toMutableMap()
                 }
 
+            /**
+             * Company match type. Supported values: "match" (a formula with tiers) or "percent" (a
+             * flat percent of pay).
+             */
+            fun type(type: Type) = type(JsonField.of(type))
+
+            /**
+             * Sets [Builder.type] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.type] with a well-typed [Type] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun type(type: JsonField<Type>) = apply { this.type = type }
+
+            /**
+             * Percent of pay in basis points, where 100 = 1%. Required when type=percent. Not used
+             * for type=match.
+             */
+            fun amount(amount: Long) = amount(JsonField.of(amount))
+
+            /**
+             * Sets [Builder.amount] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.amount] with a well-typed [Long] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun amount(amount: JsonField<Long>) = apply { this.amount = amount }
+
+            /** Required when type=match. Not used for type=percent. */
             fun tiers(tiers: List<Tier>) = tiers(JsonField.of(tiers))
 
             /**
@@ -449,17 +504,6 @@ private constructor(
                         checkKnown("tiers", it).add(tier)
                     }
             }
-
-            fun type(type: Type) = type(JsonField.of(type))
-
-            /**
-             * Sets [Builder.type] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.type] with a well-typed [Type] value instead. This
-             * method is primarily for setting the field to an undocumented or not yet supported
-             * value.
-             */
-            fun type(type: JsonField<Type>) = apply { this.type = type }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -487,7 +531,6 @@ private constructor(
              *
              * The following fields are required:
              * ```java
-             * .tiers()
              * .type()
              * ```
              *
@@ -495,8 +538,9 @@ private constructor(
              */
             fun build(): BenefitCompanyMatchContribution =
                 BenefitCompanyMatchContribution(
-                    checkRequired("tiers", tiers).map { it.toImmutable() },
                     checkRequired("type", type),
+                    amount,
+                    (tiers ?: JsonMissing.of()).map { it.toImmutable() },
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -517,8 +561,9 @@ private constructor(
                 return@apply
             }
 
-            tiers().forEach { it.validate() }
             type().validate()
+            amount()
+            tiers().ifPresent { it.forEach { it.validate() } }
             validated = true
         }
 
@@ -538,8 +583,150 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            (tiers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
-                (type.asKnown().getOrNull()?.validity() ?: 0)
+            (type.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (amount.asKnown().isPresent) 1 else 0) +
+                (tiers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
+
+        /**
+         * Company match type. Supported values: "match" (a formula with tiers) or "percent" (a flat
+         * percent of pay).
+         */
+        class Type @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+            /**
+             * Returns this class instance's raw value.
+             *
+             * This is usually only useful if this instance was deserialized from data that doesn't
+             * match any known member, and you want to know that value. For example, if the SDK is
+             * on an older version than the API, then the API may respond with new members that the
+             * SDK is unaware of.
+             */
+            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+            companion object {
+
+                @JvmField val MATCH = of("match")
+
+                @JvmField val PERCENT = of("percent")
+
+                @JvmStatic fun of(value: String) = Type(JsonField.of(value))
+            }
+
+            /** An enum containing [Type]'s known values. */
+            enum class Known {
+                MATCH,
+                PERCENT,
+            }
+
+            /**
+             * An enum containing [Type]'s known values, as well as an [_UNKNOWN] member.
+             *
+             * An instance of [Type] can contain an unknown value in a couple of cases:
+             * - It was deserialized from data that doesn't match any known member. For example, if
+             *   the SDK is on an older version than the API, then the API may respond with new
+             *   members that the SDK is unaware of.
+             * - It was constructed with an arbitrary value using the [of] method.
+             */
+            enum class Value {
+                MATCH,
+                PERCENT,
+                /** An enum member indicating that [Type] was instantiated with an unknown value. */
+                _UNKNOWN,
+            }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value, or
+             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+             *
+             * Use the [known] method instead if you're certain the value is always known or if you
+             * want to throw for the unknown case.
+             */
+            fun value(): Value =
+                when (this) {
+                    MATCH -> Value.MATCH
+                    PERCENT -> Value.PERCENT
+                    else -> Value._UNKNOWN
+                }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value.
+             *
+             * Use the [value] method instead if you're uncertain the value is always known and
+             * don't want to throw for the unknown case.
+             *
+             * @throws FinchInvalidDataException if this class instance's value is a not a known
+             *   member.
+             */
+            fun known(): Known =
+                when (this) {
+                    MATCH -> Known.MATCH
+                    PERCENT -> Known.PERCENT
+                    else -> throw FinchInvalidDataException("Unknown Type: $value")
+                }
+
+            /**
+             * Returns this class instance's primitive wire representation.
+             *
+             * This differs from the [toString] method because that method is primarily for
+             * debugging and generally doesn't throw.
+             *
+             * @throws FinchInvalidDataException if this class instance's value does not have the
+             *   expected primitive type.
+             */
+            fun asString(): String =
+                _value().asString().orElseThrow {
+                    FinchInvalidDataException("Value is not a String")
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws FinchInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Type = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                known()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: FinchInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Type && value == other.value
+            }
+
+            override fun hashCode() = value.hashCode()
+
+            override fun toString() = value.toString()
+        }
 
         class Tier
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -753,154 +940,26 @@ private constructor(
                 "Tier{match=$match, threshold=$threshold, additionalProperties=$additionalProperties}"
         }
 
-        class Type @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
-
-            /**
-             * Returns this class instance's raw value.
-             *
-             * This is usually only useful if this instance was deserialized from data that doesn't
-             * match any known member, and you want to know that value. For example, if the SDK is
-             * on an older version than the API, then the API may respond with new members that the
-             * SDK is unaware of.
-             */
-            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
-
-            companion object {
-
-                @JvmField val MATCH = of("match")
-
-                @JvmStatic fun of(value: String) = Type(JsonField.of(value))
-            }
-
-            /** An enum containing [Type]'s known values. */
-            enum class Known {
-                MATCH
-            }
-
-            /**
-             * An enum containing [Type]'s known values, as well as an [_UNKNOWN] member.
-             *
-             * An instance of [Type] can contain an unknown value in a couple of cases:
-             * - It was deserialized from data that doesn't match any known member. For example, if
-             *   the SDK is on an older version than the API, then the API may respond with new
-             *   members that the SDK is unaware of.
-             * - It was constructed with an arbitrary value using the [of] method.
-             */
-            enum class Value {
-                MATCH,
-                /** An enum member indicating that [Type] was instantiated with an unknown value. */
-                _UNKNOWN,
-            }
-
-            /**
-             * Returns an enum member corresponding to this class instance's value, or
-             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
-             *
-             * Use the [known] method instead if you're certain the value is always known or if you
-             * want to throw for the unknown case.
-             */
-            fun value(): Value =
-                when (this) {
-                    MATCH -> Value.MATCH
-                    else -> Value._UNKNOWN
-                }
-
-            /**
-             * Returns an enum member corresponding to this class instance's value.
-             *
-             * Use the [value] method instead if you're uncertain the value is always known and
-             * don't want to throw for the unknown case.
-             *
-             * @throws FinchInvalidDataException if this class instance's value is a not a known
-             *   member.
-             */
-            fun known(): Known =
-                when (this) {
-                    MATCH -> Known.MATCH
-                    else -> throw FinchInvalidDataException("Unknown Type: $value")
-                }
-
-            /**
-             * Returns this class instance's primitive wire representation.
-             *
-             * This differs from the [toString] method because that method is primarily for
-             * debugging and generally doesn't throw.
-             *
-             * @throws FinchInvalidDataException if this class instance's value does not have the
-             *   expected primitive type.
-             */
-            fun asString(): String =
-                _value().asString().orElseThrow {
-                    FinchInvalidDataException("Value is not a String")
-                }
-
-            private var validated: Boolean = false
-
-            /**
-             * Validates that the types of all values in this object match their expected types
-             * recursively.
-             *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
-             *
-             * @throws FinchInvalidDataException if any value type in this object doesn't match its
-             *   expected type.
-             */
-            fun validate(): Type = apply {
-                if (validated) {
-                    return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-            fun isValid(): Boolean =
-                try {
-                    validate()
-                    true
-                } catch (e: FinchInvalidDataException) {
-                    false
-                }
-
-            /**
-             * Returns a score indicating how many valid values are contained in this object
-             * recursively.
-             *
-             * Used for best match union deserialization.
-             */
-            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-            override fun equals(other: Any?): Boolean {
-                if (this === other) {
-                    return true
-                }
-
-                return other is Type && value == other.value
-            }
-
-            override fun hashCode() = value.hashCode()
-
-            override fun toString() = value.toString()
-        }
-
         override fun equals(other: Any?): Boolean {
             if (this === other) {
                 return true
             }
 
             return other is BenefitCompanyMatchContribution &&
-                tiers == other.tiers &&
                 type == other.type &&
+                amount == other.amount &&
+                tiers == other.tiers &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(tiers, type, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(type, amount, tiers, additionalProperties)
+        }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "BenefitCompanyMatchContribution{tiers=$tiers, type=$type, additionalProperties=$additionalProperties}"
+            "BenefitCompanyMatchContribution{type=$type, amount=$amount, tiers=$tiers, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

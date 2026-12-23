@@ -14,13 +14,14 @@ internal class HrisBenefitCreateParamsTest {
             .addEntityId("550e8400-e29b-41d4-a716-446655440000")
             .companyContribution(
                 HrisBenefitCreateParams.BenefitCompanyMatchContribution.builder()
+                    .type(HrisBenefitCreateParams.BenefitCompanyMatchContribution.Type.MATCH)
+                    .amount(1L)
                     .addTier(
                         HrisBenefitCreateParams.BenefitCompanyMatchContribution.Tier.builder()
                             .match(1L)
                             .threshold(1L)
                             .build()
                     )
-                    .type(HrisBenefitCreateParams.BenefitCompanyMatchContribution.Type.MATCH)
                     .build()
             )
             .description("description")
@@ -36,13 +37,14 @@ internal class HrisBenefitCreateParamsTest {
                 .addEntityId("550e8400-e29b-41d4-a716-446655440000")
                 .companyContribution(
                     HrisBenefitCreateParams.BenefitCompanyMatchContribution.builder()
+                        .type(HrisBenefitCreateParams.BenefitCompanyMatchContribution.Type.MATCH)
+                        .amount(1L)
                         .addTier(
                             HrisBenefitCreateParams.BenefitCompanyMatchContribution.Tier.builder()
                                 .match(1L)
                                 .threshold(1L)
                                 .build()
                         )
-                        .type(HrisBenefitCreateParams.BenefitCompanyMatchContribution.Type.MATCH)
                         .build()
                 )
                 .description("description")
@@ -76,13 +78,14 @@ internal class HrisBenefitCreateParamsTest {
                 .addEntityId("550e8400-e29b-41d4-a716-446655440000")
                 .companyContribution(
                     HrisBenefitCreateParams.BenefitCompanyMatchContribution.builder()
+                        .type(HrisBenefitCreateParams.BenefitCompanyMatchContribution.Type.MATCH)
+                        .amount(1L)
                         .addTier(
                             HrisBenefitCreateParams.BenefitCompanyMatchContribution.Tier.builder()
                                 .match(1L)
                                 .threshold(1L)
                                 .build()
                         )
-                        .type(HrisBenefitCreateParams.BenefitCompanyMatchContribution.Type.MATCH)
                         .build()
                 )
                 .description("description")
@@ -95,13 +98,14 @@ internal class HrisBenefitCreateParamsTest {
         assertThat(body.companyContribution())
             .contains(
                 HrisBenefitCreateParams.BenefitCompanyMatchContribution.builder()
+                    .type(HrisBenefitCreateParams.BenefitCompanyMatchContribution.Type.MATCH)
+                    .amount(1L)
                     .addTier(
                         HrisBenefitCreateParams.BenefitCompanyMatchContribution.Tier.builder()
                             .match(1L)
                             .threshold(1L)
                             .build()
                     )
-                    .type(HrisBenefitCreateParams.BenefitCompanyMatchContribution.Type.MATCH)
                     .build()
             )
         assertThat(body.description()).contains("description")
