@@ -44,7 +44,8 @@ private constructor(
     fun entityIds(): Optional<List<String>> = Optional.ofNullable(entityIds)
 
     /**
-     * Array of individual_ids to unenroll. Each unenroll takes effect right away.
+     * Array of individual_ids to unenroll, without an effective date: each one is processed as soon
+     * as Finch receives it. To set an effective date, send `individuals` instead.
      *
      * @throws FinchInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -154,7 +155,10 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** Array of individual_ids to unenroll. Each unenroll takes effect right away. */
+        /**
+         * Array of individual_ids to unenroll, without an effective date: each one is processed as
+         * soon as Finch receives it. To set an effective date, send `individuals` instead.
+         */
         fun individualIds(individualIds: List<String>) = apply { body.individualIds(individualIds) }
 
         /**
@@ -371,7 +375,8 @@ private constructor(
         ) : this(individualIds, individuals, mutableMapOf())
 
         /**
-         * Array of individual_ids to unenroll. Each unenroll takes effect right away.
+         * Array of individual_ids to unenroll, without an effective date: each one is processed as
+         * soon as Finch receives it. To set an effective date, send `individuals` instead.
          *
          * @throws FinchInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -438,7 +443,10 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
-            /** Array of individual_ids to unenroll. Each unenroll takes effect right away. */
+            /**
+             * Array of individual_ids to unenroll, without an effective date: each one is processed
+             * as soon as Finch receives it. To set an effective date, send `individuals` instead.
+             */
             fun individualIds(individualIds: List<String>) =
                 individualIds(JsonField.of(individualIds))
 
@@ -614,15 +622,13 @@ private constructor(
         fun individualId(): String = individualId.getRequired("individual_id")
 
         /**
-         * The date the unenrollment will take effect. Missing, null, today or a past date unenrolls
-         * right away. On automated integrations, when every individual in the request shares one
-         * future date, the unenrollment is held until 00:00 UTC on that date. When a request mixes
-         * due-now and future dates, or uses different future dates, the future-dated individuals
-         * are unenrolled manually, as on assisted integrations; sandbox integrations return 400
-         * instead. On assisted integrations, a future-dated unenrollment is worked right away, with
-         * the date entered as the stop date where the provider supports one, otherwise on that
-         * date. Automated integrations that process requests synchronously return 400 for a future
-         * date.
+         * The date the unenrollment takes effect. Missing, null, today or a past date means now. On
+         * automated integrations, when every individual in the request shares one future date, the
+         * unenrollment is held until 00:00 UTC on that date. When a request mixes dates, the
+         * due-now individuals run right away and the future-dated ones become assisted tasks, as
+         * with enroll; sandbox integrations return 400 instead. On assisted integrations, Finch
+         * starts work on the effective date. Automated integrations that process requests
+         * synchronously return 400 for a future date.
          *
          * @throws FinchInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -703,15 +709,13 @@ private constructor(
             }
 
             /**
-             * The date the unenrollment will take effect. Missing, null, today or a past date
-             * unenrolls right away. On automated integrations, when every individual in the request
-             * shares one future date, the unenrollment is held until 00:00 UTC on that date. When a
-             * request mixes due-now and future dates, or uses different future dates, the
-             * future-dated individuals are unenrolled manually, as on assisted integrations;
-             * sandbox integrations return 400 instead. On assisted integrations, a future-dated
-             * unenrollment is worked right away, with the date entered as the stop date where the
-             * provider supports one, otherwise on that date. Automated integrations that process
-             * requests synchronously return 400 for a future date.
+             * The date the unenrollment takes effect. Missing, null, today or a past date means
+             * now. On automated integrations, when every individual in the request shares one
+             * future date, the unenrollment is held until 00:00 UTC on that date. When a request
+             * mixes dates, the due-now individuals run right away and the future-dated ones become
+             * assisted tasks, as with enroll; sandbox integrations return 400 instead. On assisted
+             * integrations, Finch starts work on the effective date. Automated integrations that
+             * process requests synchronously return 400 for a future date.
              */
             fun effectiveDate(effectiveDate: LocalDate?) =
                 effectiveDate(JsonField.ofNullable(effectiveDate))

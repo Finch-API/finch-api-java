@@ -19,13 +19,14 @@ internal class CompanyBenefitTest {
                 .type(BenefitType._457)
                 .companyContribution(
                     CompanyBenefit.BenefitCompanyMatchContribution.builder()
+                        .type(CompanyBenefit.BenefitCompanyMatchContribution.Type.MATCH)
+                        .amount(1L)
                         .addTier(
                             CompanyBenefit.BenefitCompanyMatchContribution.Tier.builder()
                                 .match(1L)
                                 .threshold(1L)
                                 .build()
                         )
-                        .type(CompanyBenefit.BenefitCompanyMatchContribution.Type.MATCH)
                         .build()
                 )
                 .build()
@@ -37,13 +38,14 @@ internal class CompanyBenefitTest {
         assertThat(companyBenefit.companyContribution())
             .contains(
                 CompanyBenefit.BenefitCompanyMatchContribution.builder()
+                    .type(CompanyBenefit.BenefitCompanyMatchContribution.Type.MATCH)
+                    .amount(1L)
                     .addTier(
                         CompanyBenefit.BenefitCompanyMatchContribution.Tier.builder()
                             .match(1L)
                             .threshold(1L)
                             .build()
                     )
-                    .type(CompanyBenefit.BenefitCompanyMatchContribution.Type.MATCH)
                     .build()
             )
     }
@@ -59,13 +61,14 @@ internal class CompanyBenefitTest {
                 .type(BenefitType._457)
                 .companyContribution(
                     CompanyBenefit.BenefitCompanyMatchContribution.builder()
+                        .type(CompanyBenefit.BenefitCompanyMatchContribution.Type.MATCH)
+                        .amount(1L)
                         .addTier(
                             CompanyBenefit.BenefitCompanyMatchContribution.Tier.builder()
                                 .match(1L)
                                 .threshold(1L)
                                 .build()
                         )
-                        .type(CompanyBenefit.BenefitCompanyMatchContribution.Type.MATCH)
                         .build()
                 )
                 .build()
